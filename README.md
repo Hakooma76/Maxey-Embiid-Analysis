@@ -17,7 +17,7 @@ The purpose of this project is to compare Tyrese Maxey's performance in games wi
 
 ## Full write-up
 
-The full write-up is in Maxey-Embiid-Analysis.html. Download it and open it in a browser.
+[Read the full write-up](https://hakooma76.github.io/Maxey-Embiid-Analysis/Maxey-Embiid-Analysis.html)
 
 ## How to reproduce
 
