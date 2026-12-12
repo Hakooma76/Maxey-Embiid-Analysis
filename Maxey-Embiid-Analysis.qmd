@@ -1,0 +1,265 @@
+---
+title: "Sports Analytics Project 1: Maxey with and without Embiid"
+author: "Hikmat Ibrahim"
+date: 12/12/2026
+format:
+  html:
+    toc: true
+    embed-resources: true
+    code-fold: true
+execute:
+  warning: false
+  message: false
+---
+```{r}
+#| include: false
+library(tidyverse)
+
+maxey_embiid_analysis <- read_csv("data/summary_table.csv") |>
+  mutate(era = factor(era, levels = c("Rising Star", "Harden Co-star", "All-star Jump", "All NBA Jump", "2026-2027 season so far")))
+
+```
+## Summary
+
+This project analyses the performance of Tyrese Maxey in games with and without Joel Embiid using data from the regular season games from 2021-2022 to 2026-2027 as of 12th of December 2026.
+
+- Maxey's usage in games with Joel Embiid has risen from 18.6% to a peak of 27.2%, and is 25.2% so far this season
+
+- Without Embiid, Maxey's true shooting percentage rose from 54.5% (70 games) to 57.0% (35 games) to 60.7% (7 games)
+
+- In games with Embiid, Maxey's true shooting percentage has consistently been around 60%
+
+This suggests over these seasons Maxey has improved his ability to handle the lead option in Philadelphia more efficiently. However, this data should be revisited at the end of the season to conduct a further analysis once a bigger sample size is available. 
+
+## Purpose
+
+The purpose of this project is to compare Tyrese Maxey's performance in games with and without his co-star Joel Embiid in his journey to becoming the 76ers' lead option. His performance is based on 3 metrics: true shooting percentage, usage and points per game.
+
+## Data and method
+
+**Source and scope**
+
+- Data: hoopR library in R
+
+- Seasons covered: 2021-2022 to 2026-2027
+
+- Games included: Only regular season games were covered as playoff games can be skewed by games in which Embiid played through injury 
+
+**Definitions**
+
+- "With Embiid": Games in which Embiid logged 12 or more minutes 
+
+- Usage: The percentage of team plays used by a player when they are on the floor. Maxey's usage across games was averaged out for each "era" 
+
+- True shooting percentage: PTS ÷ [2 × (FGA + 0.44 × FTA)]. The totals of each statistic from each "era" are substituted into this formula
+
+- Points per game: The average number of points a player scores across a certain number of games
+
+**Eras**
+
+| Era | Dates | Why this boundary |
+|---|---|---|
+| Rising Star | All games before Harden's 76er debut (Excluding rookie year) | All games from the 2021-2022 season up until Harden's debut as a 76er, excluding his rookie year (2020-2021) |
+| Harden Co-star | Harden's tenure as a 76er (25th of February 2022 - 14th of May 2023) | All regular season games that Maxey played alongside James Harden |
+| All-star Jump | 16th of October 2023 - 21st of October 2025| All games from the 2023-2024 season in which he won Most Improved Player and got his first All-Star nod as well as the 2024-2025 season|
+| All NBA Jump | 22nd of October 2025 - 19th of October 2026 | All games from the 2025-2026 season when he earned his first All-NBA selection|
+| 2026-2027 season so far | All games from the current 2026-2027 season (As of 12th of December 2026) | All games with the new 76ers roster with Jaylen Brown and LeBron James (up until 12th of December 2026) |  
+
+**Exclusions**
+
+- Maxey's rookie season: He played a limited role averaging 8ppg, causing the data to be considered not helpful in evaluating Maxey's performance and answering the key questions
+
+- The first two eras in ts% and ppg graphs: The sample size of games without Embiid wasn't enough (12) and in those "eras" Maxey's role was more limited making the comparisons to the other 3 "eras" unreasonable
+
+**Process**
+
+- Pulled stats for both Maxey and Embiid and joined them together using data derived from hoopR package
+
+- Selected key metrics and created summary table
+
+- Used the summary table to create 3 separate graphs
+
+**Data date**
+
+- Data pulled on 12/12/2026.
+
+
+## Findings
+
+**Notes**
+
+- Games with Embiid require him to have played at least 12 minutes
+
+- The findings for true shooting percentage and points per game don't include the first 2 eras
+
+### Usage
+
+- Across his first four eras Maxey's usage with Embiid has steadily increased from 18.6% to 27.2% but has eased slightly this season to 25.2% (17-game sample size)
+
+- Maxey's usage without Embiid had an initial jump from his Rising Star era to his Harden Co-star era from 25.4% to 29.2% (12-game sample sizes) but since has stayed relatively consistent
+
+```{r}
+usage_graph <- maxey_embiid_analysis |>
+  ggplot(
+    aes(
+      x = era, 
+      y = usage, 
+      fill = embiid_played
+    ) ) +
+  geom_col(position = "dodge") +
+  labs(
+    x = "Different Maxey Eras", 
+    y = "Usage (%)", 
+    title = "Maxey's usage (%) in his different eras, with and without Embiid", 
+    fill = "Did Embiid play?", 
+  ) +
+  scale_fill_discrete(
+    labels = c("FALSE" = "No", "TRUE" = "Yes") 
+    ) +
+  scale_x_discrete(labels = scales::label_wrap(10)
+                   )+
+  scale_y_continuous(labels = scales::percent) +
+  theme_minimal()
+usage_graph
+```
+
+### Efficiency (TS%) 
+
+- Maxey's true shooting percentage has increased in games without Embiid from 54.5% to 60.7% in the eras from his All-star Jump to the 2026-2027 season so far (note 70 vs 7 games)
+
+- Maxey's true shooting percentage with Embiid remained consistent across his last 3 eras with his percentage across each era respectively being 60.4%, 60.6%, 59.3% (last era 17-game sample size)
+
+```{r}
+ts_graph <- maxey_embiid_analysis |>
+   filter(era %in% c("All-star Jump", "All NBA Jump", "2026-2027 season so far") ) |>
+   ggplot(
+     aes(
+       x = era, 
+       y = ts, 
+       fill = embiid_played
+     ) ) +
+   geom_col(position = "dodge") +
+   labs(
+     x = "Different Maxey Eras", 
+     y = "True Shooting Percent (%)", 
+     title = "Maxey's true shooting (%) in his different eras, with and without Embiid", 
+     fill = "Did Embiid play?", 
+   ) +
+   scale_fill_discrete(
+     labels = c("FALSE" = "No", "TRUE" = "Yes") 
+   ) +
+   scale_y_continuous(labels = scales::percent) +
+   theme_minimal()
+ts_graph
+```
+
+### Scoring 
+
+- Maxey's points per game from his All-star Jump to his All NBA Jump, with Embiid, increased (25.1 to 28.5) but has dipped in this 2026-2027 season so far (23.4, 17-game sample size) 
+
+- Maxey's points per game without Embiid increased from 26.9 to 28.1 from his All-star Jump to All NBA Jump, but has eased in the 2026-2027 season so far to 27.0 points per game (7-game sample size)
+
+```{r}
+ ppg_graph <- maxey_embiid_analysis |>
+   filter(era %in% c("All-star Jump", "All NBA Jump", "2026-2027 season so far") ) |>
+   ggplot(
+     aes(
+       x = era, 
+       y = ppg, 
+       fill = embiid_played
+     ) ) +
+   geom_col(position = "dodge") +
+   labs(
+     x = "Different Maxey Eras", 
+     y = "Points Per Game", 
+     title = "Maxey's points per game in his different eras, with and without Embiid", 
+     fill = "Did Embiid play?", 
+   ) +
+   scale_fill_discrete(
+     labels = c("FALSE" = "No", "TRUE" = "Yes") 
+   ) +
+   theme_minimal()
+ppg_graph
+```
+
+## Interpretation
+
+The findings suggest a growing capability in Tyrese Maxey to carry the load of an offense and to be the guy for the 76ers. This point is shown in the 76ers' growing trust in Maxey, relying on him to create the offense for Philly. This is reflected in an increase in usage in games with Embiid from his Rising Star era where he recorded 18.6% usage which grew to 27.2% before easing off to 25.2%. In games without Embiid, Maxey saw his usage rise from 25.4% (12 games) to what's been a consistent 30% usage rate since the Harden Co-star era (29.2% - 12 games, 29.7%, 29.9% and 30.1%). The slight decline from 27.2% usage to 25.2% in games with Embiid shouldn't invalidate these claims. First, it's only a 17-game sample size, and his usage may recover in the rest of the season. Second, the 76ers roster this year is star-studded with new additions: LeBron and Jaylen Brown. Furthermore, young star V.J. Edgecombe is also taking another step in his development. These stars take the ball out of Maxey's hands, which can be a possible benefit for the star guard to keep him fresh throughout the season. 
+
+We can also see this growing efficiency in Maxey's shooting in games without Embiid, rising from a 54.5% (70 games) true shooting percentage to 57.0% (35 games) and now 60.7% (7 games) so far in the 2026-2027 season without the process. This alludes to Maxey's ability to better handle offensive responsibility, a possible higher defensive focus and a possible tougher shot diet. This efficiency with a high usage as listed above showcases Maxey to be the focal point of this Philly superteam. In games with Embiid, from the All-star Jump (52 games), All NBA Jump (35 games) and the 2026-2027 season (17 games) he has hung around that 60% true shooting percentage. This shows great shooting consistency from Maxey in games with Embiid.
+
+The graph shows a jump in points per game (ppg) from the All-star Jump to the All NBA Jump in games with and without Embiid. Maxey had a 1.2 point increase in games without Embiid (26.9 to 28.1) and a larger 3.4 point increase in games with the big man (25.1 to 28.5). However, a slight decline in the scoring is seen. In games without Embiid his ppg drops to 27 (1.1 decrease). Additionally, in games with Embiid his ppg has a more significant drop to 23.4 ppg (5.1 decrease). These drops may appear to suggest a decline in Maxey's scoring. However, the same two reasons mentioned about his usage apply here. The current 2026-2027 season only has a 24-game sample size (17 games with Embiid, 7 games without Embiid), meaning his scoring could recover across the rest of the season. As well as this, the new-look 76ers with heavy star talent means fewer shots for Maxey. The data (see table in appendix) shows he is taking 4.4 fewer shots in games with Embiid in this current 2026-2027 season in comparison to the All NBA Jump (21.0 shots vs 16.6 shots) and 2.5 fewer shots in games without Embiid (21.9 shots vs 19.4 shots).
+
+## Limitations
+
+- Some eras had small sample sizes of fewer than 20 games, so their averages aren't as reliable as other eras as each game can vary the averages significantly 
+
+- Other teammate absences such as Paul George's injuries/suspension, LeBron James and Jaylen Brown injuries all change how Maxey could have played on a given day
+
+- Gameday context is another variable that couldn't be held constant, whether they played in Philadelphia or away, whether it was a back-to-back game or not all impact how Maxey could've played
+
+- Opponent defensive strength is another variable as facing a top defensive squad could have impacted Maxey's performance
+
+- A game with Embiid counts if he played 12 or more minutes. This definition doesn't truly reveal the difference in performance when they both share the court
+
+- Roster changes such as bringing in LeBron and Jaylen Brown have an impact on the day-to-day performance of Maxey
+
+## Next steps
+
+- Adjust for opponent defensive strength, to see if extra defensive pressure impacts Maxey's performance
+
+- Analyse the difference in shot diet to see if Maxey takes tougher shots in games without Embiid
+
+- Adjust for other significant team injuries (Paul George, LeBron James etc.), since their absence impacts the role Maxey plays
+
+- Revisit at the conclusion of the 2026-2027 season for a greater sample size of games
+
+## Appendix
+
+***Table Key***
+
+- Era = (see eras table in "data and method")
+- Games = The number of games Maxey played in, in each individual group
+- Embiid played =
+    - False = games in which Embiid didn't play or played less than 12 minutes
+    - True = games in which Embiid played 12 or more minutes
+- PPG = Points per game
+- APG = Assists per game
+- TPG = Turnovers per game
+- MPG = Minutes per game
+- Usage = The percentage of team plays used by a player when they are on the floor
+- Plus Minus = Average point margin while Maxey was on the floor
+- FGA/G = Field goal attempts per game
+- TS = True shooting percentage (PTS ÷ [2 × (FGA + 0.44 × FTA)])
+- Win rate = The share of games the 76ers won
+
+
+## Summary Table
+
+```{r}
+#| echo: false
+maxey_embiid_analysis |>
+    mutate(
+    usage = scales::percent(usage, accuracy = 0.1),
+    ts = scales::percent(ts, accuracy = 0.1),
+    win_rate = scales::percent(win_rate, accuracy = 0.1)) |>
+  select(
+    Era = era, 
+    'Embiid played' = embiid_played, 
+    Games = games,
+    PPG = ppg,
+    APG = apg,
+    TPG = tpg,
+    MPG = mpg, 
+    Usage = usage,
+    'Plus Minus' = plus_minus, 
+    'FGA/G' = fga_g, 
+    TS = ts, 
+    'Win rate' = win_rate
+  ) |>
+  knitr::kable(digits = 1, align = c("l", "l", rep("c", 10)))
+```
+
+## AI Statement
+
+I developed the research question, defined the eras and made the analytical decisions, including the minutes cutoff, what to exclude and how to interpret the results. I wrote most of the analysis code and all of the text in this write-up. As this is my first project, I used AI (Claude) as a learning and review tool: it explained R functions, helped with pulling and saving the NBA data (not covered in my course), helped troubleshoot errors, discussed analytical caveats and gave feedback on formatting and clarity.
